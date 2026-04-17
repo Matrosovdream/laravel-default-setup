@@ -1,6 +1,27 @@
 # laravel-default-setup
 
-Dockerized Laravel starter with Horizon (queues), Reverb (WebSockets), Meilisearch (search), Postgres, and Redis. Ships with a dev compose file, a build-on-server prod file, and a registry-based prod variant with GitHub Actions CI/CD.
+**Template repo — not a runnable application.** Copy these files into a fresh Laravel project to get a Dockerized stack with Horizon (queues), Reverb (WebSockets), Meilisearch (search), Postgres, and Redis. Ships with a dev compose file, a build-on-server prod file, and a registry-based prod variant with a GitHub Actions CI/CD workflow template.
+
+## How to use this template
+
+```bash
+# 1. Create a new Laravel project
+composer create-project laravel/laravel my-app
+cd my-app
+
+# 2. Copy the Docker setup into it
+cp -r /path/to/laravel-default-setup/docker .
+cp /path/to/laravel-default-setup/compose.*.yaml .
+cp /path/to/laravel-default-setup/templates/github/build-and-push.yml .github/workflows/
+
+# 3. Install the Laravel packages the stack expects
+composer require laravel/horizon laravel/reverb laravel/scout meilisearch/meilisearch-php
+php artisan horizon:install
+php artisan reverb:install
+
+# 4. Start dev
+docker compose -f compose.dev.yaml up -d --build
+```
 
 ## Stack
 
@@ -20,27 +41,11 @@ Dockerized Laravel starter with Horizon (queues), Reverb (WebSockets), Meilisear
 ## Requirements
 
 - Docker 24+ with Compose v2
-- A Laravel application at the repo root (this template doesn't include one — see [Bootstrap Laravel](#bootstrap-laravel))
+- A Laravel application (scaffolded via `composer create-project laravel/laravel` — see [How to use this template](#how-to-use-this-template))
 
-## Bootstrap Laravel
+---
 
-This repo is a Docker setup only. Scaffold Laravel first:
-
-```bash
-docker run --rm -v "$PWD":/app -w /app composer create-project laravel/laravel .
-```
-
-Then install the stack packages:
-
-```bash
-docker run --rm -v "$PWD":/app -w /app composer require \
-  laravel/horizon laravel/reverb laravel/scout meilisearch/meilisearch-php
-
-docker run --rm -v "$PWD":/app -w /app php:8.4-cli php artisan horizon:install
-docker run --rm -v "$PWD":/app -w /app php:8.4-cli php artisan reverb:install
-```
-
-Or run these inside the `workspace` container after first `docker compose up`.
+**The sections below describe how the stack behaves inside a derived project — i.e. after you've copied these files into a Laravel app.**
 
 ## Development
 
@@ -105,18 +110,18 @@ MEILISEARCH_KEY=masterKey
 
 ## Production — Option A: build on server
 
-Simple but slow. Server pulls the repo and builds images locally.
+Simple but slow. Server pulls your derived project's repo and builds images locally.
 
 ```bash
 # On the server:
-git clone <repo> /opt/example && cd /opt/example
+git clone <your-project-repo> /opt/example && cd /opt/example
 cp .env.production .env
 docker compose -f compose.prod.yaml up -d --build
 ```
 
 ## Production — Option B: registry + CI (recommended)
 
-Images built by GitHub Actions, pushed to GHCR, pulled on the server. Files: [compose.prod.registry.yaml](compose.prod.registry.yaml) + [.github/workflows/build-and-push.yml](.github/workflows/build-and-push.yml).
+Images built by GitHub Actions, pushed to GHCR, pulled on the server. Files: [compose.prod.registry.yaml](compose.prod.registry.yaml) + [templates/github/build-and-push.yml](templates/github/build-and-push.yml) (copy this into `.github/workflows/` in your derived project).
 
 ### One-time server setup
 
@@ -172,7 +177,7 @@ APP_VERSION=sha-abc1234 docker compose -f compose.prod.registry.yaml up -d
 - [compose.dev.yaml](compose.dev.yaml) — local development
 - [compose.prod.yaml](compose.prod.yaml) — production, build on server
 - [compose.prod.registry.yaml](compose.prod.registry.yaml) — production, pre-built images
-- [.github/workflows/build-and-push.yml](.github/workflows/build-and-push.yml) — CI/CD
+- [templates/github/build-and-push.yml](templates/github/build-and-push.yml) — CI/CD workflow (copy to `.github/workflows/` in your derived project)
 - [docker/common/php-fpm/Dockerfile](docker/common/php-fpm/Dockerfile) — multi-stage PHP image (dev/prod)
 - [docker/development/workspace/Dockerfile](docker/development/workspace/Dockerfile) — CLI container with Node + Composer
 - [docker/production/nginx/Dockerfile](docker/production/nginx/Dockerfile) — Nginx + compiled Vite assets
