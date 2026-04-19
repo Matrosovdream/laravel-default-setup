@@ -10,7 +10,7 @@ services:
     networks:
       - example-production
     ports:
-      - "${NGINX_PORT:-9090}:80"
+      - "${NGINX_PORT:-8080}:80"
     depends_on:
       php-fpm:
         condition: service_healthy
@@ -77,7 +77,7 @@ services:
     networks:
       - example-production
     ports:
-      - "${REVERB_PORT:-8080}:8080"
+      - "${REVERB_PORT:-9090}:8080"
     depends_on:
       redis:
         condition: service_healthy

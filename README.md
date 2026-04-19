@@ -27,11 +27,11 @@ docker compose -f compose.dev.yaml up -d --build
 
 | Service | Purpose | Dev port | Notes |
 |---|---|---|---|
-| `web` | Nginx → PHP-FPM | `9090` | Prod builds Vite assets into the image |
+| `web` | Nginx → PHP-FPM | `8080` | Prod builds Vite assets into the image |
 | `php-fpm` | PHP 8.4 application server | — | Internal only |
 | `workspace` | CLI container (composer, npm, artisan) | `5173` (Vite) | Dev only |
 | `horizon` | Queue supervisor (replaces raw `queue:work`) | — | Requires `laravel/horizon` |
-| `reverb` | WebSocket server | `8080` | Requires `laravel/reverb` |
+| `reverb` | WebSocket server | `9090` | Requires `laravel/reverb` |
 | `scheduler` | Runs `schedule:work` | — | |
 | `postgres` | Database | `5432` | |
 | `redis` | Cache + queue + broadcasting | `6379` | |
@@ -57,8 +57,8 @@ docker compose -f compose.dev.yaml exec workspace php artisan migrate
 ```
 
 Open:
-- App → http://localhost:9090
-- Horizon dashboard → http://localhost:9090/horizon
+- App → http://localhost:8080
+- Horizon dashboard → http://localhost:8080/horizon
 - Adminer → http://localhost:9091
 - Meilisearch → http://localhost:7700
 - Vite dev server → http://localhost:5173
@@ -82,12 +82,12 @@ Beyond the standard Laravel `.env`, this setup reads:
 
 ```env
 # Ports (all have sensible defaults)
-NGINX_PORT=9090
+NGINX_PORT=8080
 VITE_PORT=5173
 POSTGRES_PORT=5432
 REDIS_PORT=6379
 ADMINER_PORT=9091
-REVERB_PORT=8080
+REVERB_PORT=9090
 MEILISEARCH_PORT=7700
 
 # User mapping (prevents root-owned files from the container)
